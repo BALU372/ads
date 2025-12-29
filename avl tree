@@ -1,0 +1,177 @@
+// AVL Node Class
+class AVLNode {
+    int key;
+    AVLNode left, right;
+    int height;
+
+    AVLNode(int key) {
+        this.key = key;
+        height = 0; // Set initial height to 0 for new nodes
+        left = right = null;
+    }
+}
+
+// AVL Tree Class
+public class AVLTree {
+
+    public AVLNode root;
+
+    public AVLTree() {
+        root = null;
+    }
+
+    // Utility function to get the height of a node
+    public int height(AVLNode node) {
+        return node == null ? -1 : node.height;
+    }
+
+    // Rotate node with left child
+    private AVLNode rotateWithLeftChild(AVLNode k2) {
+        AVLNode k1 = k2.left;
+        k2.left = k1.right;
+        k1.right = k2;
+        k2.height = Math.max(height(k2.left), height(k2.right)) + 1;
+        k1.height = Math.max(height(k1.left), k2.height) + 1;
+        return k1;
+    }
+
+    // Rotate node with right child
+    private AVLNode rotateWithRightChild(AVLNode k1) {
+        AVLNode k2 = k1.right;
+        k1.right = k2.left;
+        k2.left = k1;
+        k1.height = Math.max(height(k1.left), height(k1.right)) + 1;
+        k2.height = Math.max(height(k2.right), k1.height) + 1;
+        return k2;
+    }
+
+    // Double rotation: left-right
+    private AVLNode doubleWithLeftChild(AVLNode k3) {
+        k3.left = rotateWithRightChild(k3.left);
+        return rotateWithLeftChild(k3);
+    }
+
+    // Double rotation: right-left
+    private AVLNode doubleWithRightChild(AVLNode k1) {
+        k1.right = rotateWithLeftChild(k1.right);
+        return rotateWithRightChild(k1);
+    }
+
+    // Insert an element into the tree
+    public void insert(int key) {
+        root = insert(key, root);
+		System.out.println("After inserting " +key + " Height = "+ height(root));
+    }
+
+    private AVLNode insert(int key, AVLNode node) {
+        if (node == null) {
+            return new AVLNode(key);
+        }
+
+        if (key < node.key) {
+            node.left = insert(key, node.left);
+            if (height(node.left) - height(node.right) == 2) {
+                if (key < node.left.key) {
+                    node = rotateWithLeftChild(node);
+                } else {
+                    node = doubleWithLeftChild(node);
+                }
+            }
+        } else if (key > node.key) {
+            node.right = insert(key, node.right);
+            if (height(node.right) - height(node.left) == 2) {
+                if (key > node.right.key) {
+                    node = rotateWithRightChild(node);
+                } else {
+                    node = doubleWithRightChild(node);
+                }
+            }
+        }
+
+        node.height = Math.max(height(node.left), height(node.right)) + 1;
+        return node;
+    }
+
+    // Find the minimum node in a tree
+    private AVLNode findMin(AVLNode node) {
+        if (node == null || node.left == null) {
+            return node;
+        }
+        return findMin(node.left);
+    }
+
+    // Delete an element from the tree
+    public void delete(int key) {
+        root = delete(key, root);
+		System.out.println("After deleting " +key + " Height = "+ height(root));
+
+    }
+
+    private AVLNode delete(int key, AVLNode node) {
+        if (node == null) {
+            return null;
+        }
+
+        if (key < node.key) {
+            node.left = delete(key, node.left);
+        } else if (key > node.key) {
+            node.right = delete(key, node.right);
+        } else { // Node to be deleted found
+            if (node.left != null && node.right != null) { // Two children
+                AVLNode minNode = findMin(node.right);
+                node.key = minNode.key;
+                node.right = delete(minNode.key, node.right);
+            } else { // One or no child
+                node = (node.left != null) ? node.left : node.right;
+            }
+        }
+
+        if (node != null) {
+            node.height = Math.max(height(node.left), height(node.right)) + 1;
+
+            // Balance the tree
+            if (height(node.left) - height(node.right) == 2) {
+                if (height(node.left.left) >= height(node.left.right)) {
+                    node = rotateWithLeftChild(node);
+                } else {
+                    node = doubleWithLeftChild(node);
+                }
+            } else if (height(node.right) - height(node.left) == 2) {
+                if (height(node.right.right) >= height(node.right.left)) {
+                    node = rotateWithRightChild(node);
+                } else {
+                    node = doubleWithRightChild(node);
+                }
+            }
+        }
+
+        return node;
+    }
+
+    // In-order traversal of the tree
+    public void inOrder() {
+        inOrder(root);
+        System.out.println();
+    }
+
+    private void inOrder(AVLNode node) {
+        if (node != null) {
+            inOrder(node.left);
+            System.out.print(node.key + " ");
+            inOrder(node.right);
+        }
+    }
+
+    // Main method
+    public static void main(String[] args) {
+        AVLTree avl = new AVLTree();
+		int[] array = {3, 2, 1, 4, 5, 6, 7, 16, 15, 14, 13, 12, 11, 10, 8, 9};
+		for (int x:array)
+			avl.insert(x);
+
+        System.out.println("In-order traversal of the AVL tree: ");
+        avl.inOrder();
+
+        avl.delete(13);
+        System.out.println("In-order traversal after deleting 10: ");
+        avl.inOrder();
